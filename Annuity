@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחשבון אנונה אינטראקטיבי</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #fbcfe8 100%);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .field-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex-grow: 1;
+            padding: 0.8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.8rem;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        .calc-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.8rem;
+            padding: 0 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background 0.2s;
+            min-width: 60px;
+        }
+
+        .calc-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+
+        .result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.8rem;
+            background-color: #f1f5f9;
+            text-align: center;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .footer-note {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>מחשבון אנונה חכם</h1>
+    
+    <div class="input-group">
+        <label>סכום הקרן (₪)</label>
+        <div class="field-wrapper">
+            <input type="number" id="principal" placeholder="לדוגמה: 100000">
+            <button class="calc-btn" onclick="calculate('principal')" title="חשב קרן">?</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>ריבית שנתית (%)</label>
+        <div class="field-wrapper">
+            <input type="number" id="interest" step="0.1" placeholder="לדוגמה: 5">
+            <button class="calc-btn" onclick="calculate('interest')" title="חשב ריבית">?</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>תקופה בשנים</label>
+        <div class="field-wrapper">
+            <input type="number" id="years" placeholder="לדוגמה: 10">
+            <button class="calc-btn" onclick="calculate('years')" title="חשב תקופה">?</button>
+        </div>
+    </div>
+
+    <div class="input-group">
+        <label>סכום חודשי מתקבל (₪)</label>
+        <div class="field-wrapper">
+            <input type="number" id="monthly" placeholder="לדוגמה: 1200">
+            <button class="calc-btn" onclick="calculate('monthly')" title="חשב החזר חודשי">?</button>
+        </div>
+    </div>
+
+    <div class="result-area" id="result">
+        מלאו 3 נתונים ולחצו על ה-? בשדה החסר
+    </div>
+
+    <p class="footer-note">* החישוב מבוסס על ריבית דריבית חודשית וסוף תקופה.</p>
+</div>
+
+<script>
+    function calculate(target) {
+        const p = parseFloat(document.getElementById('principal').value);
+        const rYearly = parseFloat(document.getElementById('interest').value);
+        const y = parseFloat(document.getElementById('years').value);
+        const m = parseFloat(document.getElementById('monthly').value);
+        const resDiv = document.getElementById('result');
+
+        const i = rYearly / 100 / 12; // ריבית חודשית
+        const n = y * 12; // מספר חודשים
+
+        try {
+            if (target === 'monthly') {
+                if (isNaN(p) || isNaN(rYearly) || isNaN(y)) throw "חסרים נתונים";
+                let res;
+                if (i === 0) res = p / n;
+                else res = p * (i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
+                document.getElementById('monthly').value = res.toFixed(2);
+                resDiv.innerText = `הסכום החודשי: ${res.toLocaleString(undefined, {maximumFractionDigits:2})} ₪`;
+            } 
+            
+            else if (target === 'principal') {
+                if (isNaN(m) || isNaN(rYearly) || isNaN(y)) throw "חסרים נתונים";
+                let res;
+                if (i === 0) res = m * n;
+                else res = m * (Math.pow(1 + i, n) - 1) / (i * Math.pow(1 + i, n));
+                document.getElementById('principal').value = res.toFixed(2);
+                resDiv.innerText = `הקרן הנדרשת: ${res.toLocaleString(undefined, {maximumFractionDigits:2})} ₪`;
+            }
+
+            else if (target === 'years') {
+                if (isNaN(p) || isNaN(rYearly) || isNaN(m)) throw "חסרים נתונים";
+                if (m <= p * i) throw "הסכום החודשי נמוך מדי (לא מכסה אפילו את הריבית)";
+                let resMonths = Math.log(m / (m - p * i)) / Math.log(1 + i);
+                let resYears = resMonths / 12;
+                document.getElementById('years').value = resYears.toFixed(2);
+                resDiv.innerText = `התקופה: ${resYears.toFixed(2)} שנים`;
+            }
+
+            else if (target === 'interest') {
+                if (isNaN(p) || isNaN(m) || isNaN(y)) throw "חסרים נתונים";
+                if (m * n <= p) throw "סכום התשלומים חייב להיות גדול מהקרן";
+                
+                // פתרון ריבית באמצעות חיפוש בינארי
+                let low = 0, high = 1; 
+                for (let j = 0; j < 20; j++) {
+                    let mid = (low + high) / 2;
+                    let testP = m * (Math.pow(1 + mid, n) - 1) / (mid * Math.pow(1 + mid, n));
+                    if (testP > p) low = mid;
+                    else high = mid;
+                }
+                let resYearly = (low * 12 * 100);
+                document.getElementById('interest').value = resYearly.toFixed(3);
+                resDiv.innerText = `הריבית השנתית: ${resYearly.toFixed(3)}%`;
+            }
+        } catch (err) {
+            resDiv.innerText = "שגיאה: " + err;
+            resDiv.style.color = "red";
+            setTimeout(() => resDiv.style.color = "var(--text)", 2000);
+        }
+    }
+</script>
+
+</body>
+</html>
